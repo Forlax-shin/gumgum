@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="description" content="Finwise Premium - Personal & Family Financial Management System">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://via.placeholder.com/192/3b82f6/white?text=FW">
+    <title>Finwise Premium | Smart Finance</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div id="appRoot">
+        <!-- LICENSE ACTIVATION SCREEN -->
+        <div id="licenseScreen" class="license-screen">
+            <div class="license-container">
+                <div class="license-logo">
+                    <i class="fas fa-leaf"></i>
+                    <h1>Finwise</h1>
+                    <span class="license-badge">PREMIUM</span>
+                </div>
+                <p class="license-subtitle">Personal & Family Financial Management System</p>
+                
+                <div class="license-card">
+                    <div class="license-header">
+                        <i class="fas fa-key"></i>
+                        <h3>Activate Your License</h3>
+                    </div>
+                    <p class="license-desc">Enter your purchase token to unlock Finwise Premium.<br>One-time activation per device.</p>
+                    
+                    <div class="input-group">
+                        <input type="text" id="licenseToken" placeholder="XXXX-XXXX-XXXX-XXXX" class="license-input">
+                        <button id="activateBtn" class="btn-activate">Activate <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                    
+                    <div id="licenseError" class="license-error hidden"></div>
+                    
+                    <div class="license-footer">
+                        <a href="#" id="buyLink">Purchase a license</a> • 
+                        <a href="#" id="demoLink">Try demo (limited)</a>
+                    </div>
+                </div>
+                
+                <div class="license-features">
+                    <div class="feature"><i class="fas fa-check-circle"></i> Unlimited transactions</div>
+                    <div class="feature"><i class="fas fa-check-circle"></i> Multiple family members</div>
+                    <div class="feature"><i class="fas fa-check-circle"></i> Budget planning & tracking</div>
+                    <div class="feature"><i class="fas fa-check-circle"></i> Financial insights & advisor</div>
+                    <div class="feature"><i class="fas fa-check-circle"></i> Export/Import backup</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN APP -->
+        <div id="mainApp" class="app-container hidden">
+            <header class="app-header">
+                <div class="logo-area">
+                    <i class="fas fa-leaf"></i>
+                    <span>Finwise</span>
+                    <span class="badge">premium</span>
+                </div>
+                <div class="header-actions">
+                    <!-- Quick Add Button -->
+                    <button id="quickAddBtn" class="icon-btn quick-add" title="Quick Add / Tambah Cepat">
+                        <i class="fas fa-bolt"></i>
+                    </button>
+                    
+                    <div class="user-selector" id="userSelectorContainer">
+                        <button id="userDropdownBtn" class="user-btn"><i class="fas fa-users"></i> <span id="activeUserName">Loading...</span> <i class="fas fa-chevron-down"></i></button>
+                        <div id="userDropdownMenu" class="user-dropdown hidden"></div>
+                        <button id="manageUsersBtn" class="icon-btn-sm" title="Manage family members"><i class="fas fa-user-plus"></i></button>
+                    </div>
+                    <button id="langToggle" class="icon-btn" title="Switch language"><i class="fas fa-globe"></i> <span id="langIndicator">EN</span></button>
+                    <button id="darkModeToggle" class="icon-btn" title="Dark mode"><i class="fas fa-moon"></i></button>
+                    <button id="privacyToggle" class="icon-btn" title="Privacy mode"><i class="fas fa-eye-slash"></i></button>
+                    <button id="focusModeToggle" class="icon-btn" title="Focus mode"><i class="fas fa-chart-line"></i></button>
+                    <button id="installPwaBtn" class="icon-btn install-pwa hidden" title="Install App"><i class="fas fa-download"></i></button>
+                </div>
+            </header>
+
+            <div class="main-layout">
+                <nav class="side-nav">
+                    <ul>
+                        <li data-view="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> <span data-i18n="nav_dashboard">Dashboard</span></li>
+                        <li data-view="transactions"><i class="fas fa-exchange-alt"></i> <span data-i18n="nav_transactions">Transactions</span></li>
+                        <li data-view="budgets"><i class="fas fa-wallet"></i> <span data-i18n="nav_budgets">Budgets</span></li>
+                        <li data-view="goals"><i class="fas fa-bullseye"></i> <span data-i18n="nav_goals">Goals</span></li>
+                        <li data-view="simulation"><i class="fas fa-chart-simple"></i> <span data-i18n="nav_simulation">Simulator</span></li>
+                        <li data-view="reports"><i class="fas fa-file-excel"></i> <span data-i18n="nav_reports">Reports</span></li>
+                        <li data-view="settings"><i class="fas fa-cog"></i> <span data-i18n="nav_settings">Settings</span></li>
+                    </ul>
+                </nav>
+                <main id="mainContent" class="content-area">
+                    <div class="loading-state">Loading Finwise...</div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK ADD MODAL -->
+    <div id="quickAddModal" class="modal hidden">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3><i class="fas fa-bolt"></i> Quick Add / Tambah Cepat</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="quick-add-buttons">
+                <button class="quick-expense" data-amount="50000" data-category="Food & Drinks">🍔 Makanan 50k</button>
+                <button class="quick-expense" data-amount="20000" data-category="Transport">🚗 Transport 20k</button>
+                <button class="quick-expense" data-amount="100000" data-category="Shopping">🛍️ Belanja 100k</button>
+                <button class="quick-expense" data-amount="15000" data-category="Entertainment">🎬 Hiburan 15k</button>
+                <button class="quick-income" data-amount="500000" data-category="Income">💰 Income 500k</button>
+                <button class="quick-income" data-amount="1000000" data-category="Income">💰 Income 1jt</button>
+            </div>
+            <hr>
+            <div class="custom-quick">
+                <input type="text" id="quickDesc" placeholder="Description">
+                <input type="number" id="quickAmount" placeholder="Amount">
+                <select id="quickType">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
+                <button id="quickAddCustom" class="btn-primary">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="notificationToast" class="notification-toast hidden">
+        <i class="fas fa-bell"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- MODAL TRANSACTION -->
+    <div id="transactionModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fas fa-plus-circle"></i> <span data-i18n="add_transaction">Add Transaction</span></h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="transactionForm">
+                <input type="hidden" id="txnId">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-tag"></i> <span data-i18n="description">Description</span> *</label>
+                        <input type="text" id="txnDesc" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> <span data-i18n="amount">Amount</span> *</label>
+                        <input type="number" id="txnAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-arrow-up"></i> <span data-i18n="type">Type</span></label>
+                        <select id="txnType">
+                            <option value="expense">📉 Expense</option>
+                            <option value="income">📈 Income</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-folder"></i> <span data-i18n="category">Category</span></label>
+                        <select id="txnCategory">
+                            <option value="Food & Drinks">🍔 Food & Drinks</option>
+                            <option value="Transport">🚗 Transport</option>
+                            <option value="Bills & Utilities">💡 Bills & Utilities</option>
+                            <option value="Entertainment">🎬 Entertainment</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Health">🏥 Health</option>
+                            <option value="Education">📚 Education</option>
+                            <option value="Investment">📈 Investment</option>
+                            <option value="Other">📌 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tags"></i> <span data-i18n="subcategory">Sub Category</span></label>
+                        <input type="text" id="txnSubCategory">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> <span data-i18n="family_member">Family Member</span></label>
+                        <select id="txnUserId"></select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> <span data-i18n="date">Date</span></label>
+                        <input type="date" id="txnDate">
+                    </div>
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-sticky-note"></i> <span data-i18n="notes">Notes</span></label>
+                        <input type="text" id="txnNote">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL BUDGET -->
+    <div id="budgetModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Manage Budgets</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="budgetListContainer"></div>
+            <div class="add-budget-form">
+                <h4>Add New Budget</h4>
+                <div class="form-row">
+                    <select id="newBudgetCategory">
+                        <option value="Food & Drinks">🍔 Food & Drinks</option>
+                        <option value="Transport">🚗 Transport</option>
+                        <option value="Bills & Utilities">💡 Bills & Utilities</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Health">🏥 Health</option>
+                        <option value="Education">📚 Education</option>
+                        <option value="Investment">📈 Investment</option>
+                    </select>
+                    <input type="number" id="newBudgetAmount" placeholder="Amount" step="0.01">
+                    <button id="addBudgetBtn" class="btn-primary">Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GOAL -->
+    <div id="goalModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-bullseye"></i> Savings Goal</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="goalForm">
+                <input type="hidden" id="goalId">
+                <div class="form-group"><label>Goal Name</label><input type="text" id="goalName" required></div>
+                <div class="form-group"><label>Target Amount (Rp)</label><input type="number" id="goalTarget" step="0.01" required></div>
+                <div class="form-group"><label>Current Saved (Rp)</label><input type="number" id="goalCurrent" step="0.01" value="0"></div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL USER MANAGEMENT -->
+    <div id="userModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-users"></i> Manage Family Members</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="userListContainer"></div>
+            <div class="add-user-form">
+                <input type="text" id="newUserName" placeholder="New member name" class="flex-1">
+                <button id="addUserBtn" class="btn-primary">Add</button>
+            </div>
+            <p class="info-text"><i class="fas fa-info-circle"></i> Minimum 1 member. Deleting a member removes their transactions.</p>
+        </div>
+    </div>
+
+    <!-- DEMO NOTIFICATION -->
+    <div id="demoNotification" class="demo-notification hidden">
+        <i class="fas fa-info-circle"></i>
+        <span>Demo Mode - Limited features</span>
+        <button id="closeDemoNotif">&times;</button>
+    </div>
+
+    <script src="js/crypto.js"></script>
+    <script src="js/license.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/advisor.js"></script>
+    <script src="js/chart.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
